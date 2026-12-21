@@ -1,0 +1,19 @@
+{
+  "name": "matre-munch-functions",
+  "description": "Cloud Functions for Matre Munch: Razorpay order creation, the payment webhook and email signups.",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "scripts": {
+    "serve": "firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions,firestore",
+    "logs": "firebase functions:log"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.5.0",
+    "firebase-functions": "^6.1.0",
+    "razorpay": "^2.9.6"
+  },
+  "private": true
+}

@@ -1,0 +1,9 @@
+{
+  "atta-biscuits": {
+    "name": "Atta Biscuits",
+    "packs": [
+      { "id": "450g", "label": "450 g", "grams": 450, "price": 235 },
+      { "id": "1kg", "label": "1 kg", "grams": 1000, "price": 405 }
+    ]
+  }
+}

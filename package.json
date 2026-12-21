@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "images": "node scripts/images.mjs",
+    "dev": "node scripts/images.mjs && next dev",
+    "build": "node scripts/images.mjs && next build",
     "lint": "eslint"
   },
   "dependencies": {
@@ -19,6 +19,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "sharp": "^0.35.6"
   }
 }

@@ -39,3 +39,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# pre-sized photos, made by scripts/images.mjs on every dev and build
+/public/images/w/
+
+# Firebase
+/functions/node_modules/
+.firebase/
+firebase-debug.log*
+
+# design review captures (screenshots), kept local
+/.impeccable/review/
+/.impeccable/live/
+
+# local tooling
+/.claude/
