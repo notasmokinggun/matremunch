@@ -13,6 +13,7 @@
  *    HMAC signature is checked, then the order is marked 'paid'. This is the
  *    only place an order is ever marked paid.
  * 3. subscribe: the "tell me when it's on sale" email signups.
+ * 4. admin.js: the admin page's orders, statuses, photos and signups.
  *
  * Checkout is a guest checkout: no sign-in, the order is identified by its
  * Razorpay order id, and Firestore is closed to browsers (firestore.rules).
@@ -22,18 +23,19 @@
  *   firebase functions:secrets:set RAZORPAY_KEY_ID
  *   firebase functions:secrets:set RAZORPAY_KEY_SECRET
  *   firebase functions:secrets:set RAZORPAY_WEBHOOK_SECRET
- *   firebase deploy --only functions,firestore
+ *   firebase deploy --only functions,firestore,storage
  */
 
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
 const { setGlobalOptions } = require('firebase-functions/v2');
-const admin = require('firebase-admin');
+const { initializeApp } = require('firebase-admin/app');
+const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const Razorpay = require('razorpay');
 const catalog = require('./catalog.json');
 
-admin.initializeApp();
-const db = admin.firestore();
+initializeApp();
+const db = getFirestore();
 
 // The site calls https://asia-south1-<project>.cloudfunctions.net/<name>;
 // src/lib/backend.ts uses the same region.
@@ -142,7 +144,7 @@ exports.createOrder = onCall(
       amount_paise: amount,
       currency: 'INR',
       status: 'pending',
-      created_at: admin.firestore.FieldValue.serverTimestamp(),
+      created_at: FieldValue.serverTimestamp(),
     });
 
     return { order_id: order.id, amount, currency: 'INR', key_id: RAZORPAY_KEY_ID.value() };
@@ -170,9 +172,9 @@ exports.subscribe = onCall(async (request) => {
 
   const entry = {
     email,
-    interests: admin.firestore.FieldValue.arrayUnion(...interests),
-    sources: admin.firestore.FieldValue.arrayUnion(source),
-    updated_at: admin.firestore.FieldValue.serverTimestamp(),
+    interests: FieldValue.arrayUnion(...interests),
+    sources: FieldValue.arrayUnion(source),
+    updated_at: FieldValue.serverTimestamp(),
   };
   if (d.wants && typeof d.wants === 'object') {
     const qty = Math.trunc(Number(d.wants.quantity));
@@ -183,10 +185,11 @@ exports.subscribe = onCall(async (request) => {
   const ref = db.collection('signups').doc(email);
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    tx.set(ref, snap.exists ? entry : { ...entry, created_at: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    tx.set(ref, snap.exists ? entry : { ...entry, created_at: FieldValue.serverTimestamp() }, { merge: true });
   });
   return { ok: true };
 });
 
-// The Razorpay webhook lives in its own file; export it from this entry point.
+// The Razorpay webhook and the admin functions live in their own files; export them from here.
 exports.razorpayWebhook = require('./webhooks').razorpayWebhook;
+Object.assign(exports, require('./admin'));

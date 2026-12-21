@@ -46,7 +46,8 @@ next-env.d.ts
 # Firebase
 /functions/node_modules/
 .firebase/
-firebase-debug.log*
+*-debug.log*
+/functions/.secret.local
 
 # design review captures (screenshots), kept local
 /.impeccable/review/

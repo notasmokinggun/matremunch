@@ -19,7 +19,7 @@
 
 const { onRequest } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
-const admin = require('firebase-admin');
+const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const crypto = require('crypto');
 
 const RAZORPAY_WEBHOOK_SECRET = defineSecret('RAZORPAY_WEBHOOK_SECRET');
@@ -52,29 +52,33 @@ exports.razorpayWebhook = onRequest(
     }
 
     const event = req.body || {};
-    const db = admin.firestore();
-    const now = admin.firestore.FieldValue.serverTimestamp();
+    const db = getFirestore();
+    const now = FieldValue.serverTimestamp();
 
     try {
       switch (event.event) {
         case 'payment.captured': {
           const payment = event.payload.payment.entity;
           const ref = db.collection('orders').doc(payment.order_id);
-          const snap = await ref.get();
-          if (!snap.exists) {
-            console.error(`Webhook for unknown order: ${payment.order_id}`);
-            break;
-          }
-          // Razorpay can send an event twice, or late: a refunded order stays refunded.
-          if (['paid', 'refunded'].includes(snap.data().status)) break;
-          // Defence in depth: the captured amount must match the price set in createOrder.
-          if (payment.amount !== snap.data().amount_paise) {
-            console.error(`Amount mismatch on ${payment.order_id}: expected ${snap.data().amount_paise}, got ${payment.amount}`);
-            await ref.update({ status: 'amount_mismatch_flagged', updated_at: now });
-            break;
-          }
-          await ref.update({ status: 'paid', razorpay_payment_id: payment.id, paid_at: now });
-          console.log(`Order ${payment.order_id} paid (payment ${payment.id})`);
+          await db.runTransaction(async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists) {
+              console.error(`Webhook for unknown order: ${payment.order_id}`);
+              return;
+            }
+            const order = snap.data();
+            // Razorpay can send an event twice, or late. An order that already has its payment
+            // keeps the status it has since moved on to (packing, shipped, refunded).
+            if (order.razorpay_payment_id) return;
+            // Defence in depth: the captured amount must match the price set in createOrder.
+            if (payment.amount !== order.amount_paise) {
+              console.error(`Amount mismatch on ${payment.order_id}: expected ${order.amount_paise}, got ${payment.amount}`);
+              tx.update(ref, { status: 'amount_mismatch_flagged', razorpay_payment_id: payment.id, updated_at: now });
+              return;
+            }
+            tx.update(ref, { status: 'paid', razorpay_payment_id: payment.id, paid_at: now });
+            console.log(`Order ${payment.order_id} paid (payment ${payment.id})`);
+          });
           break;
         }
 
@@ -103,9 +107,19 @@ exports.razorpayWebhook = onRequest(
             .where('razorpay_payment_id', '==', refund.payment_id)
             .limit(1)
             .get();
-          if (!snap.empty) {
-            await snap.docs[0].ref.update({ status: 'refunded', refund_id: refund.id, refunded_at: now });
-          }
+          if (snap.empty) break;
+          const order = snap.docs[0].data();
+          // The event also carries the payment, with the total refunded so far. A part refund
+          // is recorded, but the order carries on; only a full one marks it refunded.
+          const payment = event.payload.payment && event.payload.payment.entity;
+          const total = Math.max(order.refunded_paise || 0, (payment && payment.amount_refunded) || refund.amount || 0);
+          await snap.docs[0].ref.update({
+            refund_id: refund.id,
+            refunded_paise: total,
+            refunded_at: now,
+            // Against what was actually paid, which differs from the price on a flagged order.
+            ...(total >= ((payment && payment.amount) || order.amount_paise) && { status: 'refunded' }),
+          });
           break;
         }
 

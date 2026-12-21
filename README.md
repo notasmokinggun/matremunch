@@ -11,6 +11,7 @@ The look is **Classic & Clean**: dark roast, ivory and brass, Fraunces headlines
 | `/ragi-chips`, `/makhana`, `/namkeen` | Coming-soon pages: the photo with a signup preset to that snack, its pack design, the other snacks on the way, then a close that points to the atta biscuits |
 | `/brand` | Brand guidelines: logo, colour, type, voice, photography, packaging, icons (not indexed, not in the nav) |
 | `/credits` | Photo credits for the stock stand-ins |
+| `/admin` | Orders and signups, for admins only (not indexed, not linked). See [The admin page](#the-admin-page) |
 
 ## Run it
 
@@ -24,17 +25,19 @@ Both first run `scripts/images.mjs`, which resizes every photo in `public/images
 
 ## How it is hosted
 
-- **The site:** every push to `main` runs `.github/workflows/pages.yml`, which builds `out/` and publishes it to GitHub Pages on the custom domain. Its settings are the repository's Actions **variables** (none are secret): `SITE_URL` (the live address), `FUNCTIONS_URL` and `CHECKOUT_OPEN`.
-- **The backend:** `functions/` holds three Firebase Cloud Functions (region `asia-south1`):
+- **The site:** every push to `main` runs `.github/workflows/pages.yml`, which builds `out/` and publishes it to GitHub Pages on the custom domain. Its settings are the repository's Actions **variables** (none are secret): `SITE_URL` (the live address), `FIREBASE_CONFIG` and `CHECKOUT_OPEN`.
+- **The backend:** `functions/` holds the Firebase Cloud Functions (region `asia-south1`, Node 24):
   - `createOrder` prices the order from `functions/catalog.json` (never from the browser) and creates the Razorpay order.
   - `razorpayWebhook` checks Razorpay's signature and is the only thing that marks an order paid.
   - `subscribe` stores "tell me when it's on sale" signups.
+  - `admin.js` holds the admin page's functions: orders, statuses, parcel photos and signups. Each one checks the admin list before it answers.
 
-  Orders and signups go to Firestore, which is closed to browsers (`firestore.rules`).
+  Orders and signups go to Firestore, which is closed to browsers (`firestore.rules`). Parcel photos go to Storage, which only admins can add to or read (`storage.rules`).
 
 ## Before you go live
 
-1. **Deploy the backend.** It needs a Firebase project on the Blaze plan (Cloud Functions require billing) and the Matre Munch Razorpay keys, not Canvas Theory's:
+1. **Set up Firebase.** In the console, turn on Firestore, Storage (region `asia-south1` for both) and Authentication with the Google provider. Under Authentication, Settings, Authorized domains, add `matre-munch.com`.
+2. **Deploy the backend.** It needs a Firebase project on the Blaze plan (Cloud Functions require billing) and the Matre Munch Razorpay keys, not Canvas Theory's:
 
    ```bash
    npm install -g firebase-tools
@@ -44,15 +47,52 @@ Both first run `scripts/images.mjs`, which resizes every photo in `public/images
    firebase functions:secrets:set RAZORPAY_KEY_ID
    firebase functions:secrets:set RAZORPAY_KEY_SECRET
    firebase functions:secrets:set RAZORPAY_WEBHOOK_SECRET
-   firebase deploy --only functions,firestore
+   firebase deploy --only functions,firestore,storage
    ```
 
+   If it asks to let Storage rules read Firestore, say yes: that is how uploads check the admin list.
+
    Then in Razorpay, add the webhook `https://asia-south1-<project-id>.cloudfunctions.net/razorpayWebhook` with the events `payment.captured`, `payment.failed` and `refund.processed`.
-2. **Point the site at it.** Set the repository variable `FUNCTIONS_URL` to `https://asia-south1-<project-id>.cloudfunctions.net`. Signups work from the next deploy. Until it is set, development only logs signups and the live site tells visitors signups aren't on yet, so no email is lost silently.
-3. **Open checkout.** Set `CHECKOUT_OPEN` to `true`. "Get now" then opens the order window (delivery details, then Razorpay). Until then it offers the email signup. Re-run the "Deploy site" workflow after changing a variable.
-4. **Fill in the contacts.** Set `site.contactEmail` and `site.instagramUrl` in `src/config/site.ts`. The footer shows each one only once it is set.
+3. **Point the site at it.** In Firebase, add a web app and copy its config. Set the repository variable `FIREBASE_CONFIG` to it as one line of JSON, with quotes round the names:
+
+   ```json
+   {"apiKey":"…","authDomain":"….firebaseapp.com","projectId":"…","storageBucket":"….firebasestorage.app","appId":"…"}
+   ```
+
+   It names the project and is safe to publish; the Razorpay keys are not, and never go here. Signups and the admin page work from the next deploy. Until it is set, development only logs signups, the live site tells visitors signups aren't on yet, and `/admin` says it isn't connected.
+4. **Add the admins.** See below.
+5. **Open checkout.** Place a test order with Razorpay's test keys first. Then set `CHECKOUT_OPEN` to `true`. "Get now" then opens the order window (delivery details, then Razorpay). Until then it offers the email signup. Re-run the "Deploy site" workflow after changing a variable.
+6. **Fill in the contacts.** Set `site.contactEmail` and `site.instagramUrl` in `src/config/site.ts`. The footer shows each one only once it is set.
 
 Prices live in `functions/catalog.json`. The site and the checkout function both read them, so they can't drift apart. Delivery is not charged separately: the total is the pack price times the quantity.
+
+## The admin page
+
+`matre-munch.com/admin`, signed in with Google.
+
+- **Who gets in.** One Firestore document per admin in the collection `admins`: the document ID is their Google email in lower case, with any one field (for example `ok: true`). Add or delete it in the Firebase console; nothing needs redeploying. The emails are not in this repository, because it is public.
+- **Statuses.** Razorpay sets Not paid, To pack (paid), Payment failed, Refunded and Check payment (the amount paid doesn't match the order). An admin moves a paid order through To pack, Packing, Shipped and Delivered, with a courier and tracking number. An unpaid or refunded order can't be shipped.
+- **Refunds** are made in Razorpay; each paid order links to its payment. The webhook then records them on the order.
+- **Not included:** customers aren't emailed when a status changes.
+
+### Try it on your machine
+
+The Firebase emulators run the whole backend locally, with no real accounts or money. They need Java 21 or newer.
+
+```bash
+# functions/.secret.local (not committed): any made-up values
+#   RAZORPAY_KEY_ID=x
+#   RAZORPAY_KEY_SECRET=x
+#   RAZORPAY_WEBHOOK_SECRET=x
+cd functions && npm install && npm run serve
+
+# in a second terminal
+NEXT_PUBLIC_FIREBASE_EMULATORS=true \
+NEXT_PUBLIC_FIREBASE_CONFIG='{"apiKey":"demo","authDomain":"demo-matre-munch.firebaseapp.com","projectId":"demo-matre-munch","storageBucket":"demo-matre-munch.appspot.com"}' \
+npm run dev
+```
+
+Add yourself to `admins` in the local Firestore first. Placing an order still calls Razorpay, so that step needs its test keys.
 
 ## Where things live
 
@@ -65,6 +105,7 @@ Prices live in `functions/catalog.json`. The site and the checkout function both
 | Colours | Tokens at the top of `src/app/globals.css`. Each product has one colour (`--c-atta`, `--c-ragi`, `--c-makhana`, `--c-namkeen`). |
 | Fonts | Self-hosted in `src/app/fonts` and loaded in `src/app/layout.tsx`: Fraunces semibold, half soft (upright and italic) and Libre Franklin 400 to 600, trimmed to the characters the site uses, `₹` included. To add characters, edit and re-run `scripts/brand/make-web-fonts.py` (it needs `pip install fonttools brotli`). |
 | Logo | Generated from the real font outlines by `python3 scripts/brand/make_logo.py .`. It writes `public/brand/*.svg`, `src/app/icon.svg` and `src/components/logo-paths.ts`. |
+| Admin page | `src/app/admin/`, `src/components/admin/`, `src/lib/admin.ts` (the only file that loads the Firebase SDK) and `functions/admin.js` |
 | Pack design | `src/components/PackArt.tsx` (an SVG drawn in code) |
 
 ## Stand-ins and assumptions to confirm

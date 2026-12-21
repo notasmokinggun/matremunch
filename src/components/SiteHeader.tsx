@@ -29,6 +29,9 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // The admin page is a work tool with its own bar, not part of the shop.
+  if (/^\/admin\/?$/.test(pathname)) return null;
+
   return (
     <header className="nav header">
       <a href="#main" className="skip">

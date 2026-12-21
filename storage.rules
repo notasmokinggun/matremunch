@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// Parcel photos on orders. Only admins (a document in Firestore's `admins`,
+// see functions/admin.js) can add or see them; everything else is closed.
+// Deleting goes through the removeOrderPhoto function.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.token.email.lower()));
+    }
+
+    match /orders/{orderId}/photos/{file} {
+      allow get: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

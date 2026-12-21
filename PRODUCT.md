@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Next.js 16 (App Router), static routes. Checkout will be Razorpay (placeholder until the Matre Munch keys are in).
+Next.js 16 (App Router), static routes. Checkout is Razorpay through Firebase Cloud Functions (closed until the Matre Munch keys are in). `/admin` is a work tool for orders, not part of the shop.
 
 ## Users
 

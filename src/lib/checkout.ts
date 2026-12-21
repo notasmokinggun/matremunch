@@ -13,7 +13,7 @@ import { BackendError, callFunction, FUNCTIONS_URL } from "@/lib/backend";
  * 4. Razorpay tells the razorpayWebhook function when the money is captured;
  *    only that marks the order paid.
  *
- * Checkout opens when NEXT_PUBLIC_FUNCTIONS_URL is set and
+ * Checkout opens when NEXT_PUBLIC_FIREBASE_CONFIG is set and
  * NEXT_PUBLIC_CHECKOUT_OPEN is "true" at build time. Until then the Get now
  * button offers the email signup instead.
  */
