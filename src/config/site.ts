@@ -13,7 +13,7 @@ export const site = {
   title: "Matre Munch | Atta biscuits sweetened with jaggery",
   description:
     "Matre Munch atta biscuits are here: whole wheat atta, sweetened with gud. No maida, no palm oil, no preservatives. 450 g for ₹235, 1 kg for ₹405.",
-  /** Set NEXT_PUBLIC_SITE_URL to the live domain, e.g. https://matremunch.com */
+  /** Set NEXT_PUBLIC_SITE_URL to the live domain, e.g. https://matre-munch.com */
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   /** Add these when they exist; empty values are hidden on the page. */
   contactEmail: "",

@@ -65,6 +65,8 @@ exports.razorpayWebhook = onRequest(
             console.error(`Webhook for unknown order: ${payment.order_id}`);
             break;
           }
+          // Razorpay can send an event twice, or late: a refunded order stays refunded.
+          if (['paid', 'refunded'].includes(snap.data().status)) break;
           // Defence in depth: the captured amount must match the price set in createOrder.
           if (payment.amount !== snap.data().amount_paise) {
             console.error(`Amount mismatch on ${payment.order_id}: expected ${snap.data().amount_paise}, got ${payment.amount}`);
@@ -79,11 +81,18 @@ exports.razorpayWebhook = onRequest(
         case 'payment.failed': {
           const payment = event.payload.payment.entity;
           if (!payment.order_id) break;
-          await db.collection('orders').doc(payment.order_id).update({
-            status: 'failed',
-            failure_reason: payment.error_description || 'unknown',
-            failed_at: now,
-          }).catch(() => console.warn(`Could not update failed order ${payment.order_id}`));
+          const ref = db.collection('orders').doc(payment.order_id);
+          // One order can take several tries, and a failure can arrive after the try that
+          // worked. In a transaction, so it never overwrites an order that is already paid.
+          await db.runTransaction(async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists || !['pending', 'failed'].includes(snap.data().status)) return;
+            tx.update(ref, {
+              status: 'failed',
+              failure_reason: payment.error_description || 'unknown',
+              failed_at: now,
+            });
+          });
           break;
         }
 

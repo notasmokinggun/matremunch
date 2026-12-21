@@ -55,7 +55,8 @@ function clean(value, max) {
 
 /** The price of one pack in paise, from catalog.json. Never from the browser. */
 function unitPricePaise(product, packId) {
-  const entry = catalog[String(product || '').trim().toLowerCase()];
+  const slug = String(product || '').trim().toLowerCase();
+  const entry = Object.hasOwn(catalog, slug) ? catalog[slug] : undefined;
   const pack = entry && entry.packs.find((p) => p.id === packId);
   if (!pack) {
     console.error('unitPricePaise: unknown product or pack', { product, packId });
@@ -164,6 +165,7 @@ exports.subscribe = onCall(async (request) => {
     .map((s) => String(s))
     .filter((s) => SNACKS.has(s))
     .slice(0, 4);
+  if (interests.length === 0) throw new HttpsError('invalid-argument', 'Pick at least one snack.');
   const source = SIGNUP_SOURCES.has(d.source) ? d.source : 'home';
 
   const entry = {

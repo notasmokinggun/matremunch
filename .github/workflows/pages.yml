@@ -1,7 +1,7 @@
 # Builds the static site and publishes it to GitHub Pages on every push to main.
 # Settings come from the repository's Actions variables (Settings → Secrets and variables →
 # Actions → Variables), none of them secret:
-#   SITE_URL       the live address, e.g. https://matremunch.com
+#   SITE_URL       the live address, e.g. https://matre-munch.com
 #   FUNCTIONS_URL  the Firebase functions base, e.g. https://asia-south1-matre-munch.cloudfunctions.net
 #   CHECKOUT_OPEN  "true" once Razorpay is live; until then Get now offers the email signup
 name: Deploy site
