@@ -818,22 +818,21 @@ main > section.hero {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- inside (home section 2) ---------- */
+/* ---------- inside (home section 2) ----------
+   one panel: the photographs, then the four ingredients under them */
 .inside {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-}
-.inside__card {
-  margin: 0;
   background: #fff;
   border: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
+}
+.inside__photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
 }
 .inside__media {
   aspect-ratio: 16 / 9;
   max-height: 34svh;
+  width: 100%;
   overflow: hidden;
 }
 .inside__img {
@@ -841,10 +840,15 @@ main > section.hero {
   height: 100%;
   object-fit: cover;
 }
-.inside__text {
-  padding: 24px 28px 28px;
+.inside__list {
+  list-style: none;
+  margin: 0;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
 }
-.inside__text p {
+.inside__item p {
   margin-top: 8px;
   color: var(--muted);
 }
@@ -1628,11 +1632,6 @@ select.field__input {
 .pack-feature__copy > :first-child {
   margin-top: 0;
 }
-.pack-feature__promise {
-  margin-top: 20px;
-  max-width: 46ch;
-  font-weight: 600;
-}
 .pack-feature__copy .btn {
   margin-top: 36px;
 }
@@ -1774,6 +1773,9 @@ footer.closing > .closing__wrap {
   .header__link {
     font-size: 15px;
   }
+  .inside__media {
+    aspect-ratio: 2 / 1;
+  }
 }
 
 @media (max-width: 1023px) {
@@ -1811,13 +1813,16 @@ footer.closing > .closing__wrap {
     );
   }
   .inside__media {
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 1 / 1;
+  }
+  .inside__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .card__media {
     aspect-ratio: 1 / 1;
   }
   .made__img {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 7 / 8;
   }
   .pack-feature__svg {
     height: 380px;
@@ -1912,12 +1917,10 @@ footer.closing > .closing__wrap {
   }
   /* one card a row, as a small split: the words on the left half, the picture on the right
      half, both from the card's top rule */
-  .inside,
   .cards--two {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
-  .inside__card,
   .card {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1927,37 +1930,45 @@ footer.closing > .closing__wrap {
     background: transparent;
     border: 0;
   }
-  .inside__card {
-    border-top: 1px solid var(--line);
-  }
   .card {
     border-top: 4px solid var(--pack);
   }
-  .inside__media,
   .card__media {
     order: 2;
     position: relative;
     aspect-ratio: 4 / 5;
     max-height: none;
   }
-  .inside__img,
   .card__img {
     position: absolute;
     inset: 0;
   }
-  .inside__text,
   .card__body {
     align-self: stretch;
     padding: 0;
   }
+  /* the ingredients: one a row, the icon beside its words */
+  .inside__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 20px;
+  }
+  .inside__item {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    column-gap: 16px;
+  }
   .inside__icon {
-    display: none;
+    margin-bottom: 0;
+  }
+  .inside__item p {
+    margin-top: 4px;
   }
   .inside .h3,
   .card__name {
     font-size: 20px;
   }
-  .inside__text p,
+  .inside__item p,
   .card__line {
     font-size: 15px;
   }
@@ -2015,9 +2026,6 @@ footer.closing > .closing__wrap {
   .shelf__meta {
     white-space: nowrap;
     font-size: 14px;
-  }
-  .range .section__lede {
-    display: none;
   }
   .made__note {
     margin-top: 16px;

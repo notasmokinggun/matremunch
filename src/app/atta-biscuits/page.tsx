@@ -10,7 +10,7 @@ const [small, big] = product.packs;
 
 export const metadata: Metadata = {
   title: "Atta Biscuits | Matre Munch",
-  description: `Matre Munch atta biscuits: whole wheat atta, sweetened with gud. No maida, no palm oil, no preservatives. ${small.label} for ${rupees(small.price)}, ${big.label} for ${rupees(big.price)}.`,
+  description: `Matre Munch atta biscuits: whole wheat atta, desi ghee and almonds, sweetened with gud. No maida, no palm oil, no preservatives. ${small.label} for ${rupees(small.price)}, ${big.label} for ${rupees(big.price)}.`,
 };
 
 export default function AttaBiscuits() {
@@ -38,7 +38,7 @@ export default function AttaBiscuits() {
               <h1 id="product-title" className="h1 product__title">
                 Matre Munch <span className="product__name">Atta Biscuits</span>
               </h1>
-              <p className="hero__lede">Whole wheat atta, sweetened with gud. Just launched.</p>
+              <p className="hero__lede">Whole wheat atta, desi ghee and almonds, sweetened with gud. Just launched.</p>
               <BuyBox product={product} variant="full" />
             </div>
           </div>
@@ -48,7 +48,7 @@ export default function AttaBiscuits() {
         <section className="screen section section--ivory" aria-labelledby="made-title">
           <div className="wrap">
             <h2 id="made-title" className="h2 made__title">
-              Atta and gud in. Maida, palm oil and preservatives out.
+              Atta, ghee, almonds and gud in. Maida, palm oil and preservatives out.
             </h2>
             <div className="split made">
               <div className="made__copy">
@@ -56,6 +56,12 @@ export default function AttaBiscuits() {
                   <li>
                     <strong>Whole wheat atta</strong> for the flour, the same kind that makes your
                     rotis.
+                  </li>
+                  <li>
+                    <strong>Desi ghee</strong> for the richness, never palm oil.
+                  </li>
+                  <li>
+                    <strong>Almonds</strong> for the nutty taste.
                   </li>
                   <li>
                     <strong>Gud</strong> for the sweetness, the jaggery from every Indian kitchen.

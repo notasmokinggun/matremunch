@@ -70,12 +70,8 @@ export function ComingSoon({ slug }: { slug: ProductSlug }) {
             <div className="split pack-feature" style={packStyle(product)}>
               <div className="pack-feature__copy">
                 <p className="section__lede">
-                  {product.name} will come in the Matre Munch pouch: dark, with a cream label and its
-                  own colour along the foot.
-                </p>
-                <p className="pack-feature__promise">
-                  Printed on every pack, and true of every Matre Munch snack: no maida, no palm oil,
-                  no preservatives.
+                  Printed on every pack, and true of every Matre Munch snack: no&nbsp;maida,
+                  no&nbsp;palm&nbsp;oil, no&nbsp;preservatives.
                 </p>
                 <Link href="/atta-biscuits" className="btn btn--roast">
                   Try the atta biscuits now

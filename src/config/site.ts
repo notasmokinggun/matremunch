@@ -12,7 +12,7 @@ export const site = {
   name: "Matre Munch",
   title: "Matre Munch | Atta biscuits sweetened with jaggery",
   description:
-    "Matre Munch atta biscuits are here: whole wheat atta, sweetened with gud. No maida, no palm oil, no preservatives. 450 g for ₹235, 1 kg for ₹405.",
+    "Matre Munch atta biscuits are here: whole wheat atta, desi ghee and almonds, sweetened with gud. No maida, no palm oil, no preservatives. 450 g for ₹235, 1 kg for ₹405.",
   /** Set NEXT_PUBLIC_SITE_URL to the live domain, e.g. https://matre-munch.com */
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   /** Add these when they exist; empty values are hidden on the page. */
@@ -116,7 +116,7 @@ export const products: Product[] = [
   {
     slug: "atta-biscuits",
     name: "Atta Biscuits",
-    line: "Made with whole wheat atta and sweetened with gud.",
+    line: "Made with whole wheat atta, desi ghee and almonds, and sweetened with gud.",
     status: "available",
     colour: "var(--c-atta)",
     ink: "var(--ivory)",

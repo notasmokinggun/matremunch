@@ -1,7 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BuyBox } from "@/components/BuyBox";
-import { ArrowIcon, JaggeryIcon, WheatIcon, promiseIcons } from "@/components/Icons";
+import {
+  AlmondIcon,
+  ArrowIcon,
+  GheeIcon,
+  JaggeryIcon,
+  WheatIcon,
+  promiseIcons,
+} from "@/components/Icons";
 import { Lockup, Seal } from "@/components/Logo";
 import { PackArt } from "@/components/PackArt";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -12,6 +19,13 @@ const houseRules: Record<(typeof promise)[number], string> = {
   "No palm oil": "Not in a single pack, whatever the snack.",
   "No preservatives": "A good snack gets eaten long before it would ever need one.",
 };
+
+const ingredients = [
+  { Icon: WheatIcon, name: "Whole wheat atta", text: "The same kind that makes your rotis." },
+  { Icon: GheeIcon, name: "Desi ghee", text: "For the richness. Never palm oil." },
+  { Icon: AlmondIcon, name: "Almonds", text: "For the nutty taste." },
+  { Icon: JaggeryIcon, name: "Gud", text: "For the sweetness, the jaggery from every Indian kitchen." },
+];
 
 export default function Home() {
   const biscuits = getProduct("atta-biscuits");
@@ -40,7 +54,8 @@ export default function Home() {
               Atta biscuits, sweetened with <em>jaggery.</em>
             </h1>
             <p className="hero__lede">
-              Whole wheat atta and gud. No maida, no palm oil, no preservatives.
+              Whole wheat atta, desi ghee, almonds and gud. No&nbsp;maida, no&nbsp;palm&nbsp;oil,
+              no&nbsp;preservatives.
             </p>
             <BuyBox product={biscuits} variant="hero" />
           </div>
@@ -55,46 +70,36 @@ export default function Home() {
               What goes into the biscuit
             </h2>
             <p className="section__lede">
-              Two ingredients make the taste. The full list is on the back of every pack.
+              Four ingredients make the taste. The full list is on the back of every pack.
             </p>
           </div>
           <div className="inside">
-            <figure className="inside__card">
-              <div className="inside__media">
-                <Image
-                  src={photos.atta.src}
-                  alt={photos.atta.alt}
-                  width={photos.atta.width}
-                  height={photos.atta.height}
-                  sizes="(max-width: 1023px) 70vw, 45vw"
-                  style={{ objectPosition: photos.atta.focus }}
-                  className="inside__img"
-                />
-              </div>
-              <div className="inside__text">
-                <WheatIcon className="inside__icon" />
-                <h3 className="h3">Whole wheat atta</h3>
-                <p>The flour is whole wheat atta, the same kind that makes your rotis.</p>
-              </div>
-            </figure>
-            <figure className="inside__card">
-              <div className="inside__media">
-                <Image
-                  src={photos.jaggery.src}
-                  alt={photos.jaggery.alt}
-                  width={photos.jaggery.width}
-                  height={photos.jaggery.height}
-                  sizes="(max-width: 1023px) 70vw, 45vw"
-                  style={{ objectPosition: photos.jaggery.focus }}
-                  className="inside__img"
-                />
-              </div>
-              <div className="inside__text">
-                <JaggeryIcon className="inside__icon" />
-                <h3 className="h3">Gud for sweetness</h3>
-                <p>Jaggery does the sweetening, the gud from every Indian kitchen.</p>
-              </div>
-            </figure>
+            <div className="inside__photos">
+              {[photos.atta, photos.jaggery].map((photo) => (
+                <div key={photo.src} className="inside__media">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={photo.width}
+                    height={photo.height}
+                    sizes="(max-width: 1023px) 70vw, 45vw"
+                    style={{ objectPosition: photo.focus }}
+                    className="inside__img"
+                  />
+                </div>
+              ))}
+            </div>
+            <ul className="inside__list">
+              {ingredients.map(({ Icon, name, text }) => (
+                <li key={name} className="inside__item">
+                  <Icon className="inside__icon" />
+                  <div>
+                    <h3 className="h3">{name}</h3>
+                    <p>{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -148,9 +153,6 @@ export default function Home() {
             <h2 id="range-title" className="h2">
               The Matre Munch shelf
             </h2>
-            <p className="section__lede">
-              A dark pouch, a cream label and one colour for each snack.
-            </p>
           </div>
           <ul className="shelf">
             {products.map((p) => {

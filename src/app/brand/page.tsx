@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import {
+  AlmondIcon,
+  GheeIcon,
   JaggeryIcon,
   NoMaidaIcon,
   NoPalmOilIcon,
@@ -73,7 +75,7 @@ const photoRules = [
 const shotList = [
   ["Hero", "One piece in front, the rest stacked or heaped behind it."],
   ["Texture", "A macro of the surface: the crosshatch, the crunch, the seasoning."],
-  ["Ingredient", "What it is made from: atta and gud, ragi, makhana, the spices."],
+  ["Ingredient", "What it is made from: atta, ghee, almonds and gud, ragi, makhana, the spices."],
   ["Moment", "On the chai-time plate, in a tiffin box, on a steel thali."],
 ];
 
@@ -89,6 +91,8 @@ const anatomy = [
 
 const iconSet = [
   { Icon: WheatIcon, name: "Whole wheat atta" },
+  { Icon: GheeIcon, name: "Desi ghee" },
+  { Icon: AlmondIcon, name: "Almonds" },
   { Icon: JaggeryIcon, name: "Gud (jaggery)" },
   { Icon: NoMaidaIcon, name: "No maida" },
   { Icon: NoPalmOilIcon, name: "No palm oil" },
@@ -353,7 +357,7 @@ export default function BrandBook() {
             <div className="bb-type__face">
               <p className="bb-type__name">Libre Franklin</p>
               <p className="bb-type__sample bb-type__sample--sans">
-                Whole wheat atta and gud. No maida, no palm oil, no preservatives.
+                Whole wheat atta, desi ghee, almonds and gud. No maida, no palm oil, no preservatives.
               </p>
               <p className="bb-p">
                 Everything else: body text, buttons, labels. A plain, newspaper-classic sans. Body
@@ -398,7 +402,7 @@ export default function BrandBook() {
           <h2 className="h2">Voice</h2>
           <p className="bb-p bb-lede">
             Say what is in the pack and what is not, in short sentences, in the words an Indian
-            kitchen uses: atta, gud, chai, tiffin. Make no health claims; the ingredients speak for
+            kitchen uses: atta, ghee, gud, chai, tiffin. Make no health claims; the ingredients speak for
             themselves.
           </p>
           <div className="bb-voice">
@@ -418,7 +422,7 @@ export default function BrandBook() {
           <div className="bb-words">
             <div>
               <h3 className="h3">Words we use</h3>
-              <p className="bb-p">atta, gud, jaggery, chai time, tiffin, crisp, pack, made with</p>
+              <p className="bb-p">atta, desi ghee, gud, jaggery, chai time, tiffin, crisp, pack, made with</p>
             </div>
             <div>
               <h3 className="h3">Words we leave out</h3>

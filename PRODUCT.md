@@ -31,7 +31,7 @@ Everyday Indian snacks without maida, palm oil or preservatives, said plainly on
 
 ## Capabilities and Constraints
 
-- Confirmed claims, atta biscuits: whole wheat atta; sweetened with jaggery (gud); no maida; no palm oil; no preservatives.
+- Confirmed claims, atta biscuits: whole wheat atta; desi ghee; almonds; sweetened with jaggery (gud); no maida; no palm oil; no preservatives.
 - Confirmed claims, ragi chips, makhana and namkeen: no maida; no palm oil; no preservatives.
 - Undecided, do not invent: nutrition figures, retailers or stockists, launch dates, flavours, city of origin, certifications, delivery terms.
 - The name has no story behind it: never invent a meaning or a founding story.

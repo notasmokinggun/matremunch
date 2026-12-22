@@ -40,7 +40,8 @@ export function SiteFooter({ close = "next", source = "home" }: Props) {
                 Atta biscuits are on sale now
               </h2>
               <p className="closing__lede">
-                Whole wheat atta, sweetened with gud, in {small.label} and {big.label} packs.
+                Whole wheat atta, desi ghee and almonds, sweetened with gud. In {small.label} and{" "}
+                {big.label} packs.
               </p>
               <Link href="/atta-biscuits#buy" className="btn btn--brass closing__btn">
                 Get now
