@@ -115,7 +115,7 @@ Add yourself to `admins` in the local Firestore first. Placing an order still ca
 - **Stock photos** stand in for atta, jaggery, ragi chips, makhana and namkeen. They are credited on `/credits`, and each file has its source written inside it. The ragi chips photo shows whole-grain chips, lighter in colour than real ragi; Unsplash has no real ragi chips.
 - **Copy to confirm:**
   - "The full ingredient list and nutrition information are on the back of the pack."
-  - "the same kind that makes your rotis" (about the atta), "for the richness, never palm oil" (the ghee) and "for the nutty taste" (the almonds).
+  - "the same kind that makes your rotis" (about the atta), "for the richness, never palm oil" (the ghee) and "baked into every biscuit" (the almonds).
   - The one-line descriptions: "Crisp chips made with ragi, the finger millet", "Puffed fox nuts, light and crunchy", and "A savoury namkeen for the chai-time plate".
 - **Claims.** The only claims are the ones you confirmed: whole wheat atta, desi ghee, almonds, sweetened with jaggery, no maida, no palm oil, no preservatives. The three coming snacks carry the same no maida, no palm oil, no preservatives promise. Nothing else is claimed: no nutrition, certifications, stockists or launch dates.
 - **The pack design** is a drawn direction for the printer to develop, not final artwork.

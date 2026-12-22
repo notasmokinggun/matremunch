@@ -23,7 +23,7 @@ const houseRules: Record<(typeof promise)[number], string> = {
 const ingredients = [
   { Icon: WheatIcon, name: "Whole wheat atta", text: "The same kind that makes your rotis." },
   { Icon: GheeIcon, name: "Desi ghee", text: "For the richness. Never palm oil." },
-  { Icon: AlmondIcon, name: "Almonds", text: "For the nutty taste." },
+  { Icon: AlmondIcon, name: "Almonds", text: "Baked into every biscuit." },
   { Icon: JaggeryIcon, name: "Gud", text: "For the sweetness, the jaggery from every Indian kitchen." },
 ];
 

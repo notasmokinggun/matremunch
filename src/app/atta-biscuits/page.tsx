@@ -61,7 +61,7 @@ export default function AttaBiscuits() {
                     <strong>Desi ghee</strong> for the richness, never palm oil.
                   </li>
                   <li>
-                    <strong>Almonds</strong> for the nutty taste.
+                    <strong>Almonds</strong> baked into every biscuit.
                   </li>
                   <li>
                     <strong>Gud</strong> for the sweetness, the jaggery from every Indian kitchen.

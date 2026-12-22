@@ -819,15 +819,11 @@ main > section.hero {
 }
 
 /* ---------- inside (home section 2) ----------
-   one panel: the photographs, then the four ingredients under them */
-.inside {
-  background: #fff;
-  border: 1px solid var(--line);
-}
+   the photographs, then the four ingredients on the same column lines */
 .inside__photos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
+  gap: 24px;
 }
 .inside__media {
   aspect-ratio: 16 / 9;
@@ -842,11 +838,11 @@ main > section.hero {
 }
 .inside__list {
   list-style: none;
-  margin: 0;
-  padding: 28px;
+  margin: 28px 0 0;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px;
+  gap: 28px 24px;
 }
 .inside__item p {
   margin-top: 8px;
@@ -854,7 +850,8 @@ main > section.hero {
 }
 .inside__icon {
   width: 34px;
-  margin-bottom: 12px;
+  /* the drawing starts 6px inside its box: bring it onto the text's line */
+  margin: 0 0 12px -6px;
   color: var(--brass-deep);
 }
 
@@ -1951,7 +1948,7 @@ footer.closing > .closing__wrap {
   .inside__list {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
-    padding: 20px;
+    margin-top: 24px;
   }
   .inside__item {
     display: grid;
@@ -1959,7 +1956,7 @@ footer.closing > .closing__wrap {
     column-gap: 16px;
   }
   .inside__icon {
-    margin-bottom: 0;
+    margin: 0;
   }
   .inside__item p {
     margin-top: 4px;
@@ -2034,6 +2031,7 @@ footer.closing > .closing__wrap {
   .made__list {
     font-size: 17px;
   }
+  .inside__photos,
   .made__photos {
     gap: 12px;
   }
